@@ -187,6 +187,30 @@ textarea.io{width:100%;min-height:150px;box-sizing:border-box;background:var(--s
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .app{padding-top:env(safe-area-inset-top,0px)}
+
+/* ===== Stage 2: Lessons path, step line, test results ===== */
+.stepline{margin:0;padding:0 max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px));text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
+.path{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:28px}
+.path::before{content:"";position:absolute;left:8px;top:16px;bottom:16px;width:2px;background:var(--line)}
+.lcard,.tmark{position:relative;width:100%;min-height:72px;text-align:left;border:2px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.lcard::before,.tmark::before{content:"";position:absolute;left:-26px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--line);box-shadow:0 0 0 3px var(--bg)}
+.lcard.done::before,.tmark.passed::before{background:var(--ok)}
+.lcard.next{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 10%,var(--surface))}
+.lcard.next::before{background:var(--focus)}
+.lnum{flex:none;width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.lcard.done .lnum{background:var(--ok);color:#10131c}
+.lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ltitle{font-size:16px;font-weight:600}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.lchip{min-width:36px;height:36px;padding:0 8px;border:2px solid var(--c);border-radius:10px;background:var(--surface-2);font-family:var(--ipa);font-size:19px;font-weight:700;display:inline-grid;place-items:center;box-sizing:border-box}
+.lstat{font-size:13px;line-height:1.4;color:var(--muted)}
+.lstat.ok{color:var(--ok)}
+.ltag{flex:none;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--focus);color:#10131c;border-radius:99px;padding:3px 9px}
+.tmark{min-height:64px;border-style:dashed;background:transparent}
+.tflag{flex:none;width:36px;height:36px;display:grid;place-items:center;font-size:20px;color:var(--star)}
+.tmark.passed{border-color:var(--ok)}
+.tmark.passed .tflag{color:var(--ok)}
+.pct{font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -431,21 +455,33 @@ const DATA = {
     ["schwa", "er"],
   ],
 
-  // Lesson list. The lessons screen comes in Stage 2; the structure is stored now.
-  // sounds use IPA symbols. Group tests are planned after lessons 3, 6, 8 and 12.
+  // Lesson list (shown on the Lessons tab). `sounds` are IPA symbols, resolved to ids with Logic.byIpa.
+  // `steps` run in order. Step types: meet (card deck) | say | hear | same | match | whichWord | mix.
+  // Any step may carry an optional `n` (number of questions; default 6). `hear` starts with `options` answers.
+  // Lessons 4, 5 and 12 also have a `same` step (Same or different?) right after `hear`.
   lessons: [
     {"id": 1, "title": "Short front vowels", "sounds": ["ɪ", "e", "æ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 2, "title": "Short back vowels", "sounds": ["ʌ", "ɒ", "ʊ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 3, "title": "Schwa and its long partner", "sounds": ["ə", "ɜː"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
-    {"id": 4, "title": "Long i and long u", "sounds": ["iː", "uː"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
-    {"id": 5, "title": "Long a and long o", "sounds": ["ɑː", "ɔː"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
+    {"id": 4, "title": "Long i and long u", "sounds": ["iː", "uː"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "same"}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
+    {"id": 5, "title": "Long a and long o", "sounds": ["ɑː", "ɔː"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "same"}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 6, "title": "Centring diphthongs", "sounds": ["eə", "ɪə", "ʊə"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 7, "title": "Closing diphthongs to /ɪ/", "sounds": ["eɪ", "aɪ", "ɔɪ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 8, "title": "Diphthongs to /ʊ/", "sounds": ["aʊ", "əʊ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 9, "title": "Yod and eng", "sounds": ["j", "ŋ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 10, "title": "Theta and eth", "sounds": ["θ", "ð"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
     {"id": 11, "title": "Esh and ezh", "sounds": ["ʃ", "ʒ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
-    {"id": 12, "title": "The two affricates", "sounds": ["tʃ", "dʒ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
+    {"id": 12, "title": "The two affricates", "sounds": ["tʃ", "dʒ"], "steps": [{"type": "meet"}, {"type": "say"}, {"type": "hear", "options": 2}, {"type": "same"}, {"type": "match"}, {"type": "whichWord"}, {"type": "mix"}]},
+  ],
+
+  // Group tests. A test marker sits on the Lessons path after lesson `afterLesson`.
+  // Pool = all sounds of `coversLessons` (sounds from the lessons since the previous test, and hard-list sounds, come up more often).
+  // `questions` is the number of auto-graded questions (a Match round counts as one question).
+  tests: [
+    { id: "t1", afterLesson: 3,  title: "Test 1", coversLessons: [1, 2, 3], questions: 12 },
+    { id: "t2", afterLesson: 6,  title: "Test 2", coversLessons: [1, 2, 3, 4, 5, 6], questions: 14 },
+    { id: "t3", afterLesson: 8,  title: "Test 3", coversLessons: [1, 2, 3, 4, 5, 6, 7, 8], questions: 16 },
+    { id: "t4", afterLesson: 12, title: "Final test", coversLessons: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], questions: 20 }
   ]
 };
 </script>
@@ -461,6 +497,11 @@ const DATA = {
     </div>
     <main id="board"></main>
   </section>
+  <!-- ===== Lessons screen ===== -->
+  <section class="screen" id="screen-lessons" hidden>
+    <header class="top"><h1>Lessons</h1></header>
+    <main id="lessonsMain"></main>
+  </section>
   <!-- ===== Practice screen ===== -->
   <section class="screen" id="screen-practice" hidden>
     <header class="top"><h1>Practice</h1></header>
@@ -468,6 +509,7 @@ const DATA = {
   </section>
   <nav class="tabs">
     <button id="tabSounds" aria-current="page"><span class="pill"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></span>Sounds</button>
+    <button id="tabLessons"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 6h2v2H4V6zm4 0h12v2H8V6zm-4 5h2v2H4v-2zm4 0h12v2H8v-2zm-4 5h2v2H4v-2zm4 0h12v2H8v-2z"/></svg></span>Lessons</button>
     <button id="tabPractice"><span class="pill"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19 8l-9 9z"/></svg></span>Practice</button>
   </nav>
 </div>
@@ -479,8 +521,10 @@ const DATA = {
     <span class="typepill" id="typePill"></span>
     <button class="iconbtn star" id="starBtn" aria-pressed="false" aria-label="Add to hard list"><svg viewBox="0 0 24 24"><path d="m12 17.3 6.2 3.7-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg></button>
   </div>
+  <p class="stepline hidden" id="deckStep"></p>
   <div class="deck" id="deck"></div>
-  <div class="tools"><button class="toggle" id="scopeBtn" aria-pressed="false">Only this group</button></div>
+  <div class="tools" id="deckTools"><button class="toggle" id="scopeBtn" aria-pressed="false">Only this group</button></div>
+  <div class="tools hidden" id="deckNext"><button class="btn primary" id="deckContinue" style="flex:1">Continue</button></div>
   <div class="pager">
     <div class="bar"><i id="barFill"></i></div>
     <div class="pager-row">
@@ -506,6 +550,7 @@ const DATA = {
     <button class="iconbtn" id="runClose" aria-label="Stop and leave"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
     <div class="bar"><i id="runFill"></i></div><span class="cnt" id="runCnt"></span>
   </div>
+  <p class="stepline hidden" id="runStep"></p>
   <div class="q" id="runBody"></div>
 </div>
 
@@ -522,26 +567,31 @@ const DATA = {
 /* =====================================================================
    2. PROGRESS  — everything the learner does is saved here, on the device.
    Stored in localStorage under one key. Never mixed into DATA.
-   Shape: { version:1,
+   Shape: { version:2,
             sounds:{ <id>:{ hard:bool, streak:int, seen:int, last:"easy"|"hard"|"right"|"wrong"|null } },
             prefs:{ examples:bool, triple:bool, choices:2|4 },
-            lastSession:{ at, type, source, total, correct, missed:[ids] } | null }
+            lastSession:{ at, type, source, total, correct, missed:[ids] } | null,
+            lessons:{ <lessonId>:{ done:bool, best:{ hear:0-100, word:0-100 }, lastAt:ms } },
+            tests:{ <testId>:{ best:0-100, passed:bool, lastAt:ms } } }
+   Version 1 (Stage 1) data and backups are accepted and upgraded to version 2 on load / import.
    ===================================================================== */
 const Progress = (() => {
   const KEY = "phonetics-trainer-progress";
-  const VERSION = 1;
+  const VERSION = 2;
   const RESULTS = ["easy", "hard", "right", "wrong"];
   let state = blank();
 
   function blank() {
-    return { version: VERSION, sounds: {}, prefs: { examples: false, triple: false, choices: 2 }, lastSession: null };
+    return { version: VERSION, sounds: {}, prefs: { examples: false, triple: false, choices: 2 }, lastSession: null, lessons: {}, tests: {} };
   }
   const isId = id => DATA.sounds.some(s => s.id === id);
   const int = (v, max) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), max) : 0);
+  const blankLesson = () => ({ done: false, best: { hear: 0, word: 0 }, lastAt: 0 });
+  const blankTest = () => ({ best: 0, passed: false, lastAt: 0 });
 
   // Validate any object (from storage or an import) and return a clean state, or null if unusable.
   function sanitize(o) {
-    if (!o || typeof o !== "object" || o.version !== VERSION) return null;
+    if (!o || typeof o !== "object" || (o.version !== 1 && o.version !== VERSION)) return null;   // 1 = Stage 1, upgraded below
     const out = blank();
     if (o.sounds && typeof o.sounds === "object") {
       for (const id of Object.keys(o.sounds)) {
@@ -560,12 +610,33 @@ const Progress = (() => {
       out.lastSession = { at: Number(L.at) || 0, type: String(L.type), source: String(L.source || ""), total: int(L.total, 9999), correct: int(L.correct, 9999),
         missed: Array.isArray(L.missed) ? L.missed.filter(isId) : [] };
     }
+    // lessons and tests exist from version 2 on; a version 1 file simply starts with none
+    if (o.version === VERSION) {
+      if (o.lessons && typeof o.lessons === "object") {
+        for (const l of DATA.lessons) {
+          const r = o.lessons[l.id];
+          if (!r || typeof r !== "object") continue;
+          const b = r.best && typeof r.best === "object" ? r.best : {};
+          out.lessons[l.id] = { done: r.done === true, best: { hear: int(b.hear, 100), word: int(b.word, 100) }, lastAt: Number(r.lastAt) || 0 };
+        }
+      }
+      if (o.tests && typeof o.tests === "object") {
+        for (const t of DATA.tests) {
+          const r = o.tests[t.id];
+          if (!r || typeof r !== "object") continue;
+          out.tests[t.id] = { best: int(r.best, 100), passed: r.passed === true, lastAt: Number(r.lastAt) || 0 };
+        }
+      }
+    }
     return out;
   }
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { const s = sanitize(JSON.parse(raw)); if (s) state = s; }
+      if (raw) {
+        const parsed = JSON.parse(raw), s = sanitize(parsed);
+        if (s) { state = s; if (parsed.version !== VERSION) save(); }   // write the upgraded (version 2) copy back once
+      }
     } catch (e) { state = blank(); }   // missing, blocked or corrupted storage: start fresh, never crash
     return state;
   }
@@ -573,6 +644,10 @@ const Progress = (() => {
   const rec = id => state.sounds[id] || { hard: false, streak: 0, seen: 0, last: null };
   function setRec(id, r) { state.sounds[id] = r; save(); }
   const hardIds = () => DATA.sounds.filter(s => rec(s.id).hard).map(s => s.id);
+  const lessonRec = id => state.lessons[id] || blankLesson();
+  function setLesson(id, r) { state.lessons[id] = r; save(); }
+  const testRec = id => state.tests[id] || blankTest();
+  function setTest(id, r) { state.tests[id] = r; save(); }
   const exportText = () => JSON.stringify(state, null, 1);
   function importText(text) {
     let parsed;
@@ -583,7 +658,7 @@ const Progress = (() => {
     state = s; save(); return { ok: true };
   }
   return {
-    VERSION, KEY, load, save, rec, setRec, hardIds, exportText, importText, sanitize,
+    VERSION, KEY, load, save, rec, setRec, hardIds, exportText, importText, sanitize, lessonRec, setLesson, testRec, setTest,
     get state() { return state; },
     get prefs() { return state.prefs; },
     setLastSession(x) { state.lastSession = x; save(); }
@@ -594,7 +669,8 @@ const Progress = (() => {
 <script id="logic">
 /* =====================================================================
    3. LOGIC  — audio player/queue, hard-list rules, next-card selection,
-   and one small generator function per exercise type.
+   one small generator function per exercise type, and the builders that turn
+   a lesson step or a group test into a list of questions.
    To add a new exercise type: write one generator and add it to EXERCISES.
    ===================================================================== */
 
@@ -704,8 +780,9 @@ const Logic = (() => {
 
   /* ---------- Sources and next-card selection ---------- */
   const SOURCES = ["all", ...Object.keys(DATA.groups), "hard", "random"];
-  function poolFor(source, hardIds) {
+  function poolFor(source, hardIds, custom = []) {
     if (source === "hard") return ids().filter(id => hardIds.includes(id));
+    if (source === "custom") return ids().filter(id => custom.includes(id));   // e.g. the sounds missed in a group test
     if (DATA.groups[source]) return SOUNDS.filter(s => s.group === source).map(s => s.id);
     return ids();   // "all" and "random"
   }
@@ -717,10 +794,11 @@ const Logic = (() => {
     return w;
   }
   // Pick up to n different ids from pool, favouring heavier weights. "random" source = flat weights.
-  function pickSession(pool, getRec, n, rnd = Math.random, flat = false) {
+  // boost(id) is an optional extra multiplier (lessons and tests use it to favour some sounds).
+  function pickSession(pool, getRec, n, rnd = Math.random, flat = false, boost = null) {
     const left = pool.slice(), out = [];
     while (out.length < n && left.length) {
-      const w = left.map(id => (flat ? 1 : weight(getRec(id))));
+      const w = left.map(id => (flat ? 1 : weight(getRec(id))) * (boost ? boost(id) : 1));
       let r = rnd() * w.reduce((a, b) => a + b, 0), k = 0;
       while (k < left.length - 1 && (r -= w[k]) >= 0) k++;
       out.push(left.splice(k, 1)[0]);
@@ -737,28 +815,49 @@ const Logic = (() => {
     return out;
   }
   // Wrong options for a sound: similar ones first, then the same group, then anything else.
-  function distractors(id, k, rnd = Math.random) {
-    const s = byId[id];
+  // `allowed` (optional) limits the options to those ids, so lessons never show a sound the learner has not met.
+  function distractors(id, k, rnd = Math.random, allowed = null) {
+    const s = byId[id], ok = x => !allowed || allowed.includes(x);
     const tiers = [s.similar, SOUNDS.filter(x => x.group === s.group).map(x => x.id), ids()];
     const out = [];
-    for (const tier of tiers) for (const c of shuffle(tier, rnd)) { if (c !== id && !out.includes(c) && out.length < k) out.push(c); }
+    for (const tier of tiers) for (const c of shuffle(tier, rnd)) { if (ok(c) && c !== id && !out.includes(c) && out.length < k) out.push(c); }
     return out;
   }
 
   /* ---------- Exercise generators: each returns an array of question objects ---------- */
-  const N = 10;   // questions per session
+  const N = 10;   // questions per Practice session. Lessons and tests pass their own count as c.n.
   const fullIpa = (s, i) => s.examples[i].ipa.join("");
   const wordText = (s, i) => s.examples[i].word.join("");
 
+  // Lessons and tests need exactly n questions from a small pool, so the pool is used in cycles:
+  // every sound once per cycle, and never the same sound twice in a row when it can be avoided.
+  function pickMany(c, n) {
+    const out = [];
+    while (out.length < n) {
+      const cycle = pickSession(c.pool, c.getRec, Math.min(n - out.length, c.pool.length), c.rnd, c.flat, c.boost);
+      if (!cycle.length) break;
+      if (out.length && cycle.length > 1 && cycle[0] === out[out.length - 1]) cycle.push(cycle.shift());
+      out.push(...cycle);
+    }
+    return out;
+  }
+  // Practice keeps its old behaviour (up to N different sounds); lessons and tests ask for c.n.
+  const take = c => (c.n ? pickMany(c, c.n) : pickSession(c.pool, c.getRec, N, c.rnd, c.flat));
+
   function genSay(c) {
-    return pickSession(c.pool, c.getRec, N, c.rnd, c.flat).map(id => ({ type: "say", target: id }));
+    // c.noHelp (lesson "mix" step): the learner rates themselves first; checking the sound is optional
+    return take(c).map(id => (c.noHelp ? { type: "say", target: id, noHelp: true } : { type: "say", target: id }));
   }
   function genHear(c) {
-    const k = c.options === 4 ? 4 : 2;
-    return pickSession(c.pool, c.getRec, N, c.rnd, c.flat).map(id => ({
-      type: "hear", target: id, answer: id, options: shuffle([id, ...distractors(id, k - 1, c.rnd)], c.rnd) }));
+    const base = c.options === 4 ? 4 : 2, picked = take(c), raiseFrom = Math.floor(picked.length * 2 / 3);
+    return picked.map((id, i) => {
+      // lesson mode (c.raise): once 4 or more sounds are known, the last third of the questions gets 4 options
+      const k = c.raise && c.known && c.known.length >= 4 && i >= raiseFrom ? 4 : base;
+      return { type: "hear", target: id, answer: id, options: shuffle([id, ...distractors(id, k - 1, c.rnd, c.known)], c.rnd) };
+    });
   }
   function genMatch(c) {
+    if (c.known) return genMatchKnown(c);
     const chosen = pickSession(c.pool, c.getRec, 12, c.rnd, c.flat), rounds = [];
     for (let i = 0; i < chosen.length; i += 4) {
       let group = chosen.slice(i, i + 4);
@@ -767,11 +866,25 @@ const Logic = (() => {
     }
     return rounds;
   }
+  // Lessons and tests: each round holds up to four symbols from the pool, topped up only with sounds already met.
+  function genMatchKnown(c) {
+    const size = Math.min(4, c.known.length), rest = c.known.filter(id => !c.pool.includes(id)), rounds = [];
+    const count = c.rounds || Math.max(1, Math.ceil((c.n || 8) / 4));
+    for (let r = 0; r < count; r++) {
+      const group = pickSession(c.pool, c.getRec, size, c.rnd, c.flat, c.boost);
+      if (group.length < size) group.push(...pickSession(rest, c.getRec, size - group.length, c.rnd, c.flat));
+      rounds.push({ type: "match", ids: group, order: shuffle(group, c.rnd) });
+    }
+    return rounds;
+  }
   function genWord(c) {
-    return pickSession(c.pool, c.getRec, N, c.rnd, c.flat).map(id => {
-      const s = byId[id], ex = Math.floor(c.rnd() * s.examples.length);
+    const used = {};   // a sound asked twice in one session rotates through its example words
+    return take(c).map(id => {
+      const s = byId[id], count = s.examples.length;
+      used[id] = used[id] === undefined ? Math.floor(c.rnd() * count) : used[id] + 1;
+      const ex = used[id] % count;
       const correct = { sid: id, ex, text: wordText(s, ex), parts: s.examples[ex].word, key: s.examples[ex].audio };
-      const used = new Set([correct.text.toLowerCase()]), picks = [];
+      const seen = new Set([correct.text.toLowerCase()]), picks = [];
       // distractor words come from other sounds (similar sounds first) and must not contain the target sound
       const order = [...s.similar, ...shuffle(ids().filter(x => x !== id && !s.similar.includes(x)), c.rnd)];
       for (const oid of order) {
@@ -779,8 +892,8 @@ const Logic = (() => {
         const o = byId[oid];
         for (const i of shuffle(o.examples.map((_, n) => n), c.rnd)) {
           const t = wordText(o, i).toLowerCase();
-          if (used.has(t) || fullIpa(o, i).includes(s.ipa)) continue;
-          used.add(t); picks.push({ sid: oid, ex: i, text: wordText(o, i), parts: o.examples[i].word, key: o.examples[i].audio }); break;
+          if (seen.has(t) || fullIpa(o, i).includes(s.ipa)) continue;
+          seen.add(t); picks.push({ sid: oid, ex: i, text: wordText(o, i), parts: o.examples[i].word, key: o.examples[i].audio }); break;
         }
       }
       const options = shuffle([correct, ...picks], c.rnd);
@@ -788,10 +901,20 @@ const Logic = (() => {
     });
   }
   function genSame(c) {
-    let pairs = allPairs().filter(p => p.some(x => c.pool.includes(x)));
-    if (!pairs.length) pairs = allPairs();
+    let pairs = allPairs();
+    if (c.known) {
+      // lesson / test mode: only pairs whose two sounds are both already known; prefer pairs that use this pool
+      pairs = pairs.filter(p => p.every(x => c.known.includes(x)));
+      const mine = pairs.filter(p => p.some(x => c.pool.includes(x)));
+      if (mine.length) pairs = mine;
+      if (c.boost) pairs = pairs.concat(pairs.filter(p => p.some(x => c.boost(x) > 1)));   // newer sounds come up more often
+      if (!pairs.length) return [];
+    } else {
+      pairs = pairs.filter(p => p.some(x => c.pool.includes(x)));
+      if (!pairs.length) pairs = allPairs();
+    }
     const out = [], bag = [];
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < (c.n || N); i++) {
       if (!bag.length) bag.push(...shuffle(pairs, c.rnd));
       const p = bag.pop(), same = i % 2 === 0;
       const pair = shuffle(p, c.rnd);
@@ -808,20 +931,63 @@ const Logic = (() => {
     word:  { title: "Which word has this sound?", desc: "See a symbol, pick the word that contains it.", make: genWord },
     same:  { title: "Same or different?", desc: "Hear two sounds and decide.", make: genSame }
   };
-  // Build a session. ctx = { source, hardIds, getRec, options, rnd }
+  // Build a session. ctx = { source, custom, hardIds, getRec, options, rnd }
+  // Lessons and tests also pass: pool (explicit sound ids), n, known (sounds already met), boost, raise, noHelp, rounds.
   function makeSession(type, ctx) {
-    const pool = poolFor(ctx.source, ctx.hardIds);
+    const pool = ctx.pool || poolFor(ctx.source, ctx.hardIds, ctx.custom);
     if (!pool.length) return [];
-    return EXERCISES[type].make({ pool, getRec: ctx.getRec, options: ctx.options, rnd: ctx.rnd || Math.random, flat: ctx.source === "random" });
+    return EXERCISES[type].make({ pool, getRec: ctx.getRec, options: ctx.options, rnd: ctx.rnd || Math.random, flat: ctx.source === "random",
+      n: ctx.n, known: ctx.known, boost: ctx.boost, raise: ctx.raise, noHelp: ctx.noHelp, rounds: ctx.rounds });
   }
 
-  return { byId, byIpa, ids, shuffle, applyResult, applyStar, SOURCES, poolFor, weight, pickSession, allPairs, distractors, EXERCISES, makeSession };
+  /* ---------- Lessons: which sounds a step uses, and the questions for it ---------- */
+  const DEFAULT_N = 6;                                   // questions per lesson step unless the step says `n`
+  // Lesson step name -> exercise generator ("whichWord" is registered as `word`; "mix" is Say & check without help).
+  const STEP_EXERCISE = { say: "say", hear: "hear", same: "same", match: "match", whichWord: "word", mix: "say" };
+  const lessonIds = l => l.sounds.map(ipa => byIpa[ipa]).filter(Boolean).map(s => s.id);
+  // Sounds the learner has met by this lesson: this lesson plus all earlier ones, in lesson order.
+  function knownIds(l) {
+    const out = [];
+    DATA.lessons.slice(0, DATA.lessons.indexOf(l) + 1).forEach(x => lessonIds(x).forEach(id => { if (!out.includes(id)) out.push(id); }));
+    return out;
+  }
+  // Questions for one lesson step (the "meet" step has none: it opens the card deck).
+  function stepSession(lesson, step, getRec, rnd = Math.random) {
+    const type = STEP_EXERCISE[step.type];
+    if (!type) return [];
+    const mine = lessonIds(lesson), known = knownIds(lesson);
+    const ctx = { getRec, rnd, hardIds: [], n: step.n || DEFAULT_N, known, pool: mine };
+    if (step.type === "hear") { ctx.options = step.options === 4 ? 4 : 2; ctx.raise = true; }
+    if (step.type === "mix") { ctx.pool = known; ctx.boost = id => (mine.includes(id) ? 3 : 1); ctx.noHelp = true; }   // weighted toward this lesson
+    return makeSession(type, ctx);
+  }
+
+  /* ---------- Group tests: mixed, auto-gradable questions ---------- */
+  function testSession(test, getRec, rnd = Math.random) {
+    const covered = test.coversLessons.map(id => DATA.lessons.find(l => l.id === id)).filter(Boolean);
+    const pool = [...new Set([].concat(...covered.map(lessonIds)))];
+    // sounds from the lessons since the previous test come up twice as often (hard-list sounds are already heavier in weight())
+    const before = DATA.tests.filter(t => t.afterLesson < test.afterLesson).map(t => t.afterLesson);
+    const from = before.length ? Math.max(...before) : 0;
+    const fresh = new Set([].concat(...covered.filter(l => l.id > from).map(lessonIds)));
+    const base = { pool, getRec, rnd, known: pool, hardIds: [], boost: id => (fresh.has(id) ? 2 : 1) };
+    const total = test.questions;
+    const same = makeSession("same", Object.assign({}, base, { n: Math.round(total / 5) }));
+    const match = makeSession("match", Object.assign({}, base, { rounds: Math.max(1, Math.round(total / 6)) }));
+    const rest = Math.max(0, total - same.length - match.length), nHear = Math.ceil(rest / 2);
+    const hear = makeSession("hear", Object.assign({}, base, { n: nHear, options: 4 }));
+    const word = makeSession("word", Object.assign({}, base, { n: rest - nHear }));
+    return shuffle([].concat(same, match, hear, word), rnd);
+  }
+
+  return { byId, byIpa, ids, shuffle, applyResult, applyStar, SOURCES, poolFor, weight, pickSession, allPairs, distractors, EXERCISES, makeSession,
+    STEP_EXERCISE, lessonIds, knownIds, stepSession, testSession };
 })();
 
 </script>
 <script id="ui">
 /* =====================================================================
-   4. UI  — Sounds board, card deck, Compare, Practice, backup screen.
+   4. UI  — Sounds board, card deck, Compare, Lessons path, lesson runner, group tests, Practice, backup screen.
    Reads sound content from DATA and state from Progress; has no sound content of its own.
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -841,7 +1007,7 @@ const sheetClose = el => { el.classList.remove("open"); };
 /* ---------- Shared state ---------- */
 const tileEls = {};          // id -> board tile
 let markMode = false;
-const practice = { source: "all" };
+const practice = { source: "all", custom: null };   // custom = sound ids handed over by a group test ("Practice missed sounds")
 
 function setStar(id, on) {
   Progress.setRec(id, Logic.applyStar(Progress.rec(id), on));
@@ -864,14 +1030,18 @@ function refreshStars() {
 }
 
 /* ---------- Tabs ---------- */
+const TAB_BTN = { sounds: "tabSounds", lessons: "tabLessons", practice: "tabPractice" };
 function showTab(name) {
   Player.stop();
-  const onSounds = name === "sounds";
-  $("screen-sounds").hidden = !onSounds;
-  $("screen-practice").hidden = onSounds;
-  const on = onSounds ? $("tabSounds") : $("tabPractice"), off = onSounds ? $("tabPractice") : $("tabSounds");
-  on.setAttribute("aria-current", "page"); off.removeAttribute("aria-current");
-  if (!onSounds) renderPractice();
+  for (const [k, btn] of Object.entries(TAB_BTN)) {
+    $("screen-" + k).hidden = k !== name;
+    if (k === name) $(btn).setAttribute("aria-current", "page"); else $(btn).removeAttribute("aria-current");
+  }
+  if (name === "practice") renderPractice();
+  if (name === "lessons") {
+    renderLessons();
+    const nx = $("lessonsMain").querySelector(".lcard.next"); if (nx) nx.scrollIntoView({ block: "center", behavior: "instant" });
+  }
 }
 
 /* ---------- Sounds board ---------- */
@@ -922,10 +1092,10 @@ function wireBoardTools() {
 
 /* ---------- Card deck ---------- */
 const sheetEl = $("sheet"), deck = $("deck");
-let deckList = [], current = 0, groupOnly = false;
+let deckList = [], current = 0, groupOnly = false, deckIds = null;   // deckIds: sound ids when the deck is the lesson "meet" step
 function buildDeck(startId) {
   const start = S(startId);
-  deckList = groupOnly ? DATA.sounds.filter(s => s.group === start.group) : DATA.sounds.slice();
+  deckList = deckIds ? deckIds.map(S) : groupOnly ? DATA.sounds.filter(s => s.group === start.group) : DATA.sounds.slice();
   deck.innerHTML = "";
   deckList.forEach(s => {
     const sl = document.createElement("div");
@@ -956,7 +1126,11 @@ function updateDeckHeader() {
   $("starBtn").setAttribute("aria-label", on ? "Remove from hard list" : "Add to hard list");
 }
 function goTo(i, smooth = true) { deck.children[i].scrollIntoView({ behavior: smooth && !reduceMotion() ? "smooth" : "instant", inline: "center", block: "nearest" }); }
-function openDeck(id) {
+function openDeck(id, ids = null) {
+  deckIds = ids;                                   // null = the normal deck; a list = the lesson "meet" step
+  const lesson = !!ids;
+  $("deckTools").classList.toggle("hidden", lesson); $("deckNext").classList.toggle("hidden", !lesson); $("deckStep").classList.toggle("hidden", !lesson);
+  $("closeBtn").setAttribute("aria-label", lesson ? "Leave lesson" : "Back to sounds");
   buildDeck(id); sheetOpen(sheetEl); updateDeckHeader();
   requestAnimationFrame(() => goTo(current, false));
 }
@@ -967,7 +1141,7 @@ function wireDeck() {
   }, { passive: true });
   $("prevBtn").onclick = () => goTo(Math.max(0, current - 1));
   $("nextBtn").onclick = () => goTo(Math.min(deckList.length - 1, current + 1));
-  $("closeBtn").onclick = () => { Player.stop(); sheetClose(sheetEl); };
+  $("closeBtn").onclick = () => { Player.stop(); sheetClose(sheetEl); if (deckIds) { deckIds = null; Lesson.active = false; renderLessons(); } };   // leaving the "meet" step leaves the lesson
   $("starBtn").onclick = () => { const id = deckList[current].id; setStar(id, !Progress.rec(id).hard); updateDeckHeader(); };
   $("scopeBtn").onclick = () => {
     const id = deckList[current].id; groupOnly = !groupOnly;
@@ -1045,17 +1219,18 @@ function wireCompare() {
 /* ---------- Practice home ---------- */
 function sourceLabel(src) {
   if (src === "all") return "All"; if (src === "hard") return "Hard list"; if (src === "random") return "Random";
-  return DATA.groups[src].label;
+  if (src === "custom") return "Missed in test";
+  return (DATA.groups[src] || { label: src }).label;
 }
 function renderPractice() {
   const main = $("practiceMain"), hard = Progress.hardIds();
-  const pool = Logic.poolFor(practice.source, hard);
+  const pool = Logic.poolFor(practice.source, hard, practice.custom || []);
   const empty = pool.length === 0;
   const ls = Progress.state.lastSession;
   main.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:14px">
     <div class="card-panel"><h3>Source</h3>
-      <div class="chips" id="srcChips">${Logic.SOURCES.map(s => `<button class="chip" data-src="${s}" aria-pressed="${practice.source === s}">${esc(sourceLabel(s))}${s === "hard" ? ` · ${hard.length}` : ""}</button>`).join("")}</div>
+      <div class="chips" id="srcChips">${(practice.custom ? [...Logic.SOURCES, "custom"] : Logic.SOURCES).map(s => `<button class="chip" data-src="${s}" aria-pressed="${practice.source === s}">${esc(sourceLabel(s))}${s === "hard" ? ` · ${hard.length}` : s === "custom" ? ` · ${practice.custom.length}` : ""}</button>`).join("")}</div>
       <p class="note">${empty ? "The hard list is empty. Mark sounds Hard, answer wrongly, or star them to fill it." : `${pool.length} sound${pool.length === 1 ? "" : "s"} in this source.`}</p></div>
     <div class="card-panel"><h3>Choices in “Which did you hear?”</h3>
       <div class="seg" id="choiceSeg"><button class="chip" data-ch="2" aria-pressed="${Progress.prefs.choices === 2}">2 options</button><button class="chip" data-ch="4" aria-pressed="${Progress.prefs.choices === 4}">4 options</button></div></div>
@@ -1086,18 +1261,29 @@ function renderPractice() {
   $("ioOpen").onclick = openIO;
 }
 
-/* ---------- Exercise runner ---------- */
-const Run = { type: "", source: "", questions: [], i: 0, entries: [] };
-function startExercise(type, questions) {
-  const qs = questions || Logic.makeSession(type, { source: practice.source, hardIds: Progress.hardIds(), getRec: Progress.rec, options: Progress.prefs.choices });
-  if (!qs.length) return;
-  Object.assign(Run, { type, source: practice.source, questions: qs, i: 0, entries: [] });
+/* ---------- Exercise runner: one run view for Practice, lesson steps and group tests ---------- */
+// mode: "practice" | "lesson" | "test". tok changes whenever a run starts or closes, so a late timer from a closed run does nothing.
+const Run = { mode: "practice", type: "", source: "", questions: [], i: 0, entries: [], meta: null, tok: 0 };
+function beginRun(o) {
+  const { label, ...rest } = o;
+  Object.assign(Run, { mode: "practice", source: practice.source, meta: null }, rest, { i: 0, entries: [], tok: Run.tok + 1 });
+  $("runStep").classList.toggle("hidden", Run.mode === "practice"); $("runStep").textContent = label || "";
+  $("runClose").setAttribute("aria-label", Run.mode === "lesson" ? "Exit lesson" : Run.mode === "test" ? "Exit test" : "Stop and leave");
   sheetOpen($("run")); showQuestion();
 }
-function closeRun() { Player.stop(); sheetClose($("run")); renderPractice(); }
+function startExercise(type, questions) {
+  const qs = questions || Logic.makeSession(type, { source: practice.source, custom: practice.custom || [], hardIds: Progress.hardIds(), getRec: Progress.rec, options: Progress.prefs.choices });
+  if (!qs.length) return;
+  beginRun({ mode: "practice", type, questions: qs });
+}
+function closeRun() {
+  Player.stop(); Run.tok++; sheetClose($("run"));
+  if (Run.mode === "practice") renderPractice();
+  else { Lesson.active = false; renderLessons(); }   // leaving a lesson or test midway saves nothing about the lesson itself
+}
 function showQuestion() {
   Player.stop();
-  const q = Run.questions[Run.i], body = $("runBody");
+  const q = Run.questions[Run.i], body = $("runBody"), tok = Run.tok;
   $("runCnt").textContent = `${Run.i + 1} / ${Run.questions.length}`;
   $("runFill").style.width = `${Run.i / Run.questions.length * 100}%`;
   body.scrollTop = 0; body.innerHTML = "";
@@ -1105,8 +1291,9 @@ function showQuestion() {
     body,
     record,
     done(entry, auto) {
+      if (tok !== Run.tok) return;
       Run.entries.push(Object.assign({ q }, entry));
-      if (auto) { setTimeout(next, reduceMotion() ? 0 : 250); return; }
+      if (auto) { setTimeout(() => { if (tok === Run.tok) next(); }, reduceMotion() ? 0 : 250); return; }
       const last = Run.i === Run.questions.length - 1;
       const b = document.createElement("button");
       b.className = "btn primary wide"; b.id = "nextBtn2"; b.textContent = last ? "See results" : "Next";
@@ -1116,8 +1303,13 @@ function showQuestion() {
 }
 function next() { if (Run.i < Run.questions.length - 1) { Run.i++; showQuestion(); } else showSummary(); }
 
+// The "to review" list shared by every summary screen.
+const missedHTML = (missed, isSay) => missed.length ? `<div class="card-panel"><h3>${isSay ? "Marked Hard" : "To review"}</h3><div class="mlist">${missed.map(e => `<div class="mitem"><span class="ipa">${esc(e.ids.map(i => S(i).ipa).join(" · "))}</span><span class="note">${esc(e.note || "")}</span></div>`).join("")}</div></div>` : "";
+
 function showSummary() {
   Player.stop();
+  if (Run.mode === "lesson") { showStepSummary(); return; }
+  if (Run.mode === "test") { showTestResults(); return; }
   const total = Run.entries.length, good = Run.entries.filter(e => e.correct).length;
   const missed = Run.entries.filter(e => !e.correct);
   Progress.setLastSession({ at: Date.now(), type: Run.type, source: Run.source, total, correct: good, missed: [...new Set(missed.flatMap(e => e.ids))] });
@@ -1126,7 +1318,7 @@ function showSummary() {
   $("runBody").innerHTML = `<h2>${missed.length ? "Session complete" : "Perfect session"}</h2>
     <div class="score">${good} / ${total}</div>
     <p class="note" style="text-align:center">${isSay ? "marked Easy" : "correct"}</p>
-    ${missed.length ? `<div class="card-panel"><h3>${isSay ? "Marked Hard" : "To review"}</h3><div class="mlist">${missed.map(e => `<div class="mitem"><span class="ipa">${esc(e.ids.map(i => S(i).ipa).join(" · "))}</span><span class="note">${esc(e.note || "")}</span></div>`).join("")}</div></div>` : ""}
+    ${missedHTML(missed, isSay)}
     ${missed.length ? `<button class="btn primary wide" id="retry">Retry mistakes</button>` : ""}
     <button class="btn wide" id="backPractice">Back to practice</button>`;
   const r = $("retry"); if (r) r.onclick = () => startExercise(Run.type, Logic.shuffle(missed.map(e => e.q)));
@@ -1135,11 +1327,11 @@ function showSummary() {
 
 const Renderers = {
   say(q, c) {
-    const s = S(q.target);
+    const s = S(q.target), blind = q.noHelp === true;   // blind ("no help"): rate yourself first; checking the sound is optional
     c.body.innerHTML = `<h2>Say it aloud</h2><div class="bigsym">${esc(s.ipa)}</div>
-      <button class="bigplay" id="sayPlay">${ICON.play} Play the sound</button>
-      <div class="row"><button class="btn good" id="easy" disabled>Easy</button><button class="btn bad" id="hardBtn" disabled>Hard</button></div>
-      <p class="note" style="text-align:center">Say the sound first, then tap Play to check.</p>`;
+      <button class="bigplay" id="sayPlay">${ICON.play} ${blind ? "Check the sound (optional)" : "Play the sound"}</button>
+      <div class="row"><button class="btn good" id="easy" ${blind ? "" : "disabled"}>Easy</button><button class="btn bad" id="hardBtn" ${blind ? "" : "disabled"}>Hard</button></div>
+      <p class="note" style="text-align:center">${blind ? "No help this time: say it from memory, then rate yourself." : "Say the sound first, then tap Play to check."}</p>`;
     $("sayPlay").onclick = () => { Player.play([{ key: s.audio, el: $("sayPlay") }]); $("easy").disabled = false; $("hardBtn").disabled = false; };
     $("easy").onclick = () => { c.record(s.id, "easy"); c.done({ correct: true, ids: [s.id], note: "" }, true); };
     $("hardBtn").onclick = () => { c.record(s.id, "hard"); c.done({ correct: false, ids: [s.id], note: "marked Hard" }, true); };
@@ -1241,6 +1433,137 @@ const Renderers = {
 };
 function wireRun() { $("runClose").onclick = closeRun; }
 
+/* ---------- Lessons screen, lesson runner and group tests ---------- */
+const lessonById = id => DATA.lessons.find(l => l.id === id);
+const STEP_LABEL = { meet: "Meet the sounds", say: "Say & check", hear: "Which did you hear?", same: "Same or different?", match: "Match", whichWord: "Which word has this sound?", mix: "Mixed review, no help" };
+const GATED = ["hear", "whichWord"];   // the two steps that decide whether a lesson is done
+const PASS = 80;                       // percent needed in a gated step, and to pass a test (a status, never a lock)
+const pctOf = (good, total) => (total ? Math.round(good / total * 100) : 0);
+const Lesson = { active: false, lesson: null, i: 0, results: {}, hardBefore: [] };   // run-time only; nothing here is saved until the lesson ends
+const chipsHTML = ids => ids.map(id => `<span class="lchip" style="--c:var(--${S(id).group})">${esc(S(id).ipa)}</span>`).join("");
+
+function renderLessons() {
+  const main = $("lessonsMain");
+  const next = DATA.lessons.find(l => !Progress.lessonRec(l.id).done);   // no locking: this is only a highlight
+  let html = "";
+  for (const l of DATA.lessons) {
+    const r = Progress.lessonRec(l.id), done = r.done, started = r.lastAt > 0, isNext = !!next && next.id === l.id;
+    const stat = done ? `✓ Done · hear ${r.best.hear}% · word ${r.best.word}%` : started ? `In progress · best hear ${r.best.hear}% · word ${r.best.word}%` : "Not started";
+    html += `<button class="lcard${done ? " done" : ""}${isNext ? " next" : ""}" data-lesson="${l.id}" aria-label="Lesson ${l.id}: ${esc(l.title)}. ${esc(stat)}${isNext ? ". Next up" : ""}">
+      <span class="lnum" aria-hidden="true">${l.id}</span>
+      <span class="lbody"><b class="ltitle">${esc(l.title)}</b><span class="lchips" aria-hidden="true">${chipsHTML(Logic.lessonIds(l))}</span><span class="lstat${done ? " ok" : ""}">${esc(stat)}</span></span>
+      ${isNext ? `<span class="ltag">Next</span>` : ""}</button>`;
+    for (const t of DATA.tests.filter(x => x.afterLesson === l.id)) {
+      const tr = Progress.testRec(t.id), cov = t.coversLessons;
+      const range = cov.length > 1 ? `${cov[0]}–${cov[cov.length - 1]}` : `${cov[0]}`;
+      const tstat = tr.lastAt ? (tr.passed ? `✓ Passed · best ${tr.best}%` : `Best ${tr.best}% · pass mark ${PASS}%`) : "Not taken yet";
+      html += `<button class="tmark${tr.passed ? " passed" : ""}" data-test="${t.id}" aria-label="${esc(t.title)}, lessons ${range}. ${esc(tstat)}">
+        <span class="tflag" aria-hidden="true">★</span>
+        <span class="lbody"><b class="ltitle">${esc(t.title)}</b><span class="lstat">Lessons ${range} · ${t.questions} questions</span><span class="lstat${tr.passed ? " ok" : ""}">${esc(tstat)}</span></span></button>`;
+    }
+  }
+  main.innerHTML = `<div class="path">${html}</div>`;
+  main.querySelectorAll("[data-lesson]").forEach(b => { b.onclick = () => openLesson(Number(b.dataset.lesson)); });
+  main.querySelectorAll("[data-test]").forEach(b => { b.onclick = () => openTest(b.dataset.test); });
+}
+
+/* --- Lesson runner: runs the lesson's `steps` in order, reusing the card deck and the run view --- */
+function openLesson(id) {
+  const l = lessonById(id); if (!l) return;
+  Object.assign(Lesson, { active: true, lesson: l, i: 0, results: {}, hardBefore: Progress.hardIds() });
+  runStep();
+}
+function runStep() {
+  const l = Lesson.lesson, step = l.steps[Lesson.i];
+  if (!step) { finishLesson(); return; }
+  if (step.type === "meet") { runMeet(); return; }
+  const qs = Logic.stepSession(l, step, Progress.rec);
+  if (!qs.length) { Lesson.i++; runStep(); return; }   // nothing valid to ask: skip the step
+  beginRun({ mode: "lesson", type: Logic.STEP_EXERCISE[step.type], questions: qs,
+    label: `Lesson ${l.id} · Step ${Lesson.i + 1} / ${l.steps.length} · ${STEP_LABEL[step.type]}` });
+}
+function runMeet() {   // the card deck, limited to this lesson's sounds; "Continue" leaves it
+  const l = Lesson.lesson, ids = Logic.lessonIds(l);
+  if (!ids.length) { Lesson.i++; runStep(); return; }
+  sheetClose($("run"));
+  $("deckStep").textContent = `Lesson ${l.id} · Step ${Lesson.i + 1} / ${l.steps.length} · ${STEP_LABEL.meet}`;
+  openDeck(ids[0], ids);
+}
+function showStepSummary() {
+  const l = Lesson.lesson, step = l.steps[Lesson.i];
+  const total = Run.entries.length, good = Run.entries.filter(e => e.correct).length, pct = pctOf(good, total);
+  const missed = Run.entries.filter(e => !e.correct), prev = Lesson.results[Lesson.i];
+  if (!prev || pct >= prev.pct) Lesson.results[Lesson.i] = { type: step.type, label: STEP_LABEL[step.type], good, total, pct };   // best attempt of this step
+  const gated = GATED.includes(step.type), pass = pct >= PASS, last = Lesson.i === l.steps.length - 1, isSay = Run.type === "say";
+  $("runFill").style.width = "100%"; $("runCnt").textContent = "Done";
+  $("runBody").innerHTML = `<h2>${esc(STEP_LABEL[step.type])}</h2>
+    <div class="score">${good} / ${total}</div>
+    <p class="note" style="text-align:center">${isSay ? "marked Easy" : "correct"} · ${pct}%</p>
+    ${gated ? `<p class="msg ${pass ? "okc" : "err"}" style="text-align:center">${pass ? `Step passed (${PASS}% or more).` : `Below ${PASS}%. Try this step again, or carry on.`}</p>` : ""}
+    ${missedHTML(missed, isSay)}
+    ${gated && !pass ? `<button class="btn primary wide" id="stepRetry">Retry this step</button><button class="btn wide" id="stepGo">Continue anyway</button>`
+      : `<button class="btn primary wide" id="stepGo">${last ? "Finish lesson" : "Continue"}</button>`}`;
+  const retry = $("stepRetry"); if (retry) retry.onclick = () => runStep();
+  $("stepGo").onclick = () => { Lesson.i++; runStep(); };
+  $("runBody").scrollTop = 0;
+}
+function finishLesson() {
+  const l = Lesson.lesson, got = Object.values(Lesson.results);
+  const pct = t => (got.find(r => r.type === t) || { pct: 0 }).pct;
+  const old = Progress.lessonRec(l.id);
+  const best = { hear: Math.max(old.best.hear, pct("hear")), word: Math.max(old.best.word, pct("whichWord")) };
+  const done = old.done || (best.hear >= PASS && best.word >= PASS);
+  Progress.setLesson(l.id, { done, best, lastAt: Date.now() });   // the only write: a lesson left midway leaves nothing half-saved
+  const added = Progress.hardIds().filter(id => !Lesson.hardBefore.includes(id));
+  const nxt = DATA.lessons[DATA.lessons.indexOf(l) + 1];
+  Run.mode = "lesson"; Run.tok++;
+  $("runStep").classList.remove("hidden"); $("runStep").textContent = `Lesson ${l.id} · Summary`;
+  $("runClose").setAttribute("aria-label", "Back to lessons");
+  $("runFill").style.width = "100%"; $("runCnt").textContent = "Done";
+  $("runBody").innerHTML = `<h2>${done ? `Lesson ${l.id} done ✓` : `Lesson ${l.id} finished`}</h2>
+    <p class="note" style="text-align:center">${done ? `Hear and word steps are both at ${PASS}% or more.` : `A lesson counts as done when the hear and word steps each reach ${PASS}%. You can run it again any time.`}</p>
+    <div class="card-panel"><h3>Score per step</h3><div class="mlist">${got.map(r => `<div class="mitem"><span style="flex:1">${esc(r.label)}</span><b>${r.good} / ${r.total}</b><span class="note pct">${r.pct}%</span></div>`).join("") || `<span class="note">No scored steps.</span>`}</div></div>
+    <div class="card-panel"><h3>Added to the hard list</h3>${added.length ? `<div class="lchips">${chipsHTML(added)}</div>` : `<span class="note">No new sounds this time.</span>`}</div>
+    ${nxt ? `<button class="btn primary wide" id="lessonNext">Next lesson</button>` : ""}
+    <button class="btn wide" id="lessonBack">Back to lessons</button>`;
+  const n = $("lessonNext"); if (n) n.onclick = () => openLesson(nxt.id);
+  $("lessonBack").onclick = closeRun;
+  $("runBody").scrollTop = 0;
+}
+
+/* --- Group tests: mixed, auto-graded questions; the result is a status, never a gate --- */
+function openTest(id) {
+  const t = DATA.tests.find(x => x.id === id); if (!t) return;
+  const qs = Logic.testSession(t, Progress.rec); if (!qs.length) return;
+  Lesson.active = false;
+  beginRun({ mode: "test", type: "test", questions: qs, meta: t, label: `${t.title} · ${qs.length} questions · pass mark ${PASS}%` });
+}
+function showTestResults() {
+  const t = Run.meta, total = Run.entries.length, good = Run.entries.filter(e => e.correct).length, pct = pctOf(good, total);
+  const missed = Run.entries.filter(e => !e.correct), missedIds = [...new Set(missed.flatMap(e => e.ids))];
+  const old = Progress.testRec(t.id), passed = old.passed || pct >= PASS;
+  Progress.setTest(t.id, { best: Math.max(old.best, pct), passed, lastAt: Date.now() });   // wrong answers already reached the hard list through record()
+  $("runFill").style.width = "100%"; $("runCnt").textContent = "Done";
+  $("runBody").innerHTML = `<h2>${esc(t.title)}</h2>
+    <div class="score">${good} / ${total}</div>
+    <p class="note" style="text-align:center">${pct}% · pass mark ${PASS}%</p>
+    <p class="msg ${pct >= PASS ? "okc" : ""}" style="text-align:center">${pct >= PASS ? "Passed ✓" : "Not passed yet. Nothing is locked; retry whenever you like."}</p>
+    ${missedIds.length ? `<div class="card-panel"><h3>Sounds missed</h3><div class="lchips">${chipsHTML(missedIds)}</div></div>` : ""}
+    ${missedHTML(missed, false)}
+    ${missedIds.length ? `<button class="btn primary wide" id="testPractice">Practice missed sounds</button>` : ""}
+    <button class="btn ${missedIds.length ? "" : "primary"} wide" id="testRetry">Retry test</button>
+    <button class="btn wide" id="testBack">Back to lessons</button>`;
+  const p = $("testPractice");
+  if (p) p.onclick = () => { practice.custom = missedIds; practice.source = "custom"; closeRun(); showTab("practice"); };
+  $("testRetry").onclick = () => openTest(t.id);
+  $("testBack").onclick = closeRun;
+  $("runBody").scrollTop = 0;
+}
+function wireLessons() {
+  $("deckContinue").onclick = () => { Player.stop(); sheetClose(sheetEl); Lesson.i++; runStep(); };   // leave the "meet" deck, go to the next step
+  renderLessons();
+}
+
 /* ---------- Export / Import progress ---------- */
 function openIO() {
   const body = $("ioBody");
@@ -1273,7 +1596,7 @@ function openIO() {
     if (!armed) { armed = true; $("ioGo").textContent = "Tap again to replace"; m.className = "msg"; m.textContent = "This replaces your current progress."; setTimeout(() => { armed = false; if ($("ioGo")) $("ioGo").textContent = "Import"; }, 4000); return; }
     const res = Progress.importText($("ioIn").value);
     armed = false; $("ioGo").textContent = "Import";
-    if (res.ok) { m.className = "msg okc"; m.textContent = "Imported."; $("ioOut").value = Progress.exportText(); wireBoardTools(); refreshStars(); }
+    if (res.ok) { m.className = "msg okc"; m.textContent = "Imported."; $("ioOut").value = Progress.exportText(); wireBoardTools(); refreshStars(); renderLessons(); }
     else { m.className = "msg err"; m.textContent = res.error; }
   };
   sheetOpen($("io"));
@@ -1403,8 +1726,9 @@ const AUDIO = {
 (function boot() {
   for (const [gk, g] of Object.entries(DATA.groups)) document.documentElement.style.setProperty("--" + gk, g.color);
   Progress.load();
-  renderBoard(); wireBoardTools(); wireDeck(); wireCompare(); wireRun(); wireIO();
+  renderBoard(); wireBoardTools(); wireDeck(); wireCompare(); wireRun(); wireIO(); wireLessons();
   $("tabSounds").onclick = () => showTab("sounds");
+  $("tabLessons").onclick = () => showTab("lessons");
   $("tabPractice").onclick = () => showTab("practice");
   const tag = $("loadTag");
   tag.textContent = "Loading sounds…";
@@ -1413,7 +1737,8 @@ const AUDIO = {
   ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, Player.unlock, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => { if (document.hidden) Player.stop(); });
   // Optional offline cache: only works when sw.js is uploaded next to index.html and the page is served over http(s).
-  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // update() looks for a new sw.js on every launch (about 1 KB), so a bumped cache name reaches installed copies promptly; offline it just fails quietly.
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").then(reg => reg.update()).catch(() => {});
 })();
 
 </script>
